@@ -136,6 +136,66 @@ test('failed footer fetch restores exactly one complete preference group from th
         value.window.close();
     }
 });
+test('header fallback stays available while the initial footer request is pending', async () => {
+    const { value, window } = dom('<body><div id="site-header"></div><div id="footer"></div></body>');
+    try {
+        const header = window.document.getElementById('site-header');
+        const footer = window.document.getElementById('footer');
+        header.dataset.headerConfig = JSON.stringify({ links: [{ text: 'Survival', href: '#survival' }] });
+        let resolveFooter = () => assert.fail('Footer response is not pending');
+        const footerResponse = new Promise(resolve => { resolveFooter = resolve; });
+        window.SiteTextLoader = { load: async (url) => {
+                if (url === 'components/header.html')
+                    throw new Error('header network unavailable');
+                assert.equal(url, 'components/footer.html');
+                return footerResponse;
+            } };
+        let completions = 0;
+        window.addEventListener('site:initial-load-complete', () => completions++);
+        const contentReady = (target) => new Promise(resolve => {
+            const listener = (event) => {
+                if (event.detail.target !== target)
+                    return;
+                window.document.removeEventListener('sitepreferencescontentready', listener);
+                resolve();
+            };
+            window.document.addEventListener('sitepreferencescontentready', listener);
+        });
+        const headerReady = contentReady(header);
+        const footerReady = contentReady(footer);
+        for (const script of ['safe-dom', 'component-fallbacks', 'component-include', 'initial-loading', 'header-include', 'footer-include']) {
+            window.eval(source(script));
+        }
+        await headerReady;
+        const navigation = header.querySelector('[data-header-nav]');
+        assert.ok(navigation);
+        assert.equal(navigation.hidden, false);
+        assert.equal(navigation.querySelector('a[href="#survival"]')?.textContent, 'Survival');
+        assert.equal(footer.querySelector('[data-site-preferences]'), null);
+        const waiting = window.__siteInitialLoadTracker.getProgress();
+        assert.equal(waiting.isComplete, false);
+        assert.equal(waiting.tasks.find(task => task.id.startsWith('header:'))?.isFailed, true);
+        assert.equal(waiting.tasks.find(task => task.id.startsWith('footer:'))?.isComplete, false);
+        assert.equal(window.document.body.classList.contains('is-initial-loading'), true);
+        assert.equal(completions, 0);
+        resolveFooter(`${readFileSync('components/footer.html', 'utf8')}<span data-network-footer></span>`);
+        await footerReady;
+        assert.equal(header.querySelector('[data-header-nav]'), navigation);
+        assert.equal(navigation.hidden, false);
+        assert.equal(navigation.querySelector('a[href="#survival"]')?.textContent, 'Survival');
+        assert.ok(footer.querySelector('[data-network-footer]'));
+        assert.equal(footer.querySelectorAll('[data-site-preferences]').length, 1);
+        const progress = window.__siteInitialLoadTracker.getProgress();
+        assert.equal(progress.isComplete, true);
+        assert.equal(progress.tasks.find(task => task.id.startsWith('header:'))?.isFailed, true);
+        assert.equal(progress.tasks.find(task => task.id.startsWith('footer:'))?.isFailed, false);
+        assert.equal(window.document.body.classList.contains('is-initial-loading'), false);
+        assert.equal(completions, 1);
+    }
+    finally {
+        value.window.close();
+    }
+});
 test('lazy画像は可視近傍で要求されるまで期限を開始しない', () => {
     const { value, window, timers } = dom('<body><div data-skeleton-media><img loading="lazy" src="/later.webp"></div></body>');
     const image = window.document.querySelector('img');
