@@ -12,6 +12,7 @@
     };
     const textTranslations = {
         "再読み込み": "Reload",
+        "稼働状況": "Service status",
         "© 2026 新快速(Special-Rapid)": "© 2026 Special-Rapid",
         "Explore": "Explore",
         "初日の動き方、拠点づくり、探索の順番まで、迷いやすい判断をまとめて学べます。": "Learn the decisions that matter most: your first day, a reliable base, and the order to explore.",
