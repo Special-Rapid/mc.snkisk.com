@@ -297,3 +297,25 @@ for (const reduced of [false, true]) {
         value.window.close();
     });
 }
+test('a video error already present before initialization settles once without a timeout', () => {
+    const { value, window, timers } = dom('<body><video data-initial-load-media></video></body>');
+    try {
+        const video = window.document.querySelector('video');
+        assert.ok(video);
+        Object.defineProperty(video, 'error', { value: { code: 4 } });
+        let completions = 0;
+        window.addEventListener('site:initial-load-complete', () => completions++);
+        window.eval(source('initial-loading'));
+        const state = window.__siteInitialLoadTracker.getProgress();
+        assert.ok(state.isComplete);
+        assert.equal(state.tasks.length, 1);
+        assert.equal(state.tasks[0]?.isFailed, true);
+        assert.equal(timers.size, 0);
+        video.dispatchEvent(new window.Event('error'));
+        video.dispatchEvent(new window.Event('canplaythrough'));
+        assert.equal(completions, 1);
+    }
+    finally {
+        value.window.close();
+    }
+});
