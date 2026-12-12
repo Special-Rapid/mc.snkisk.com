@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "uncovered": [],
+  "maximum": {
+    "any": 0,
+    "doubleAssertion": 9,
+    "nonNull": 140,
+    "suppression": 4
+  },
+  "rules": {
+    "@typescript-eslint/no-explicit-any": 0,
+    "@typescript-eslint/no-unsafe-assignment": 0,
+    "@typescript-eslint/no-unsafe-return": 0,
+    "@typescript-eslint/no-unsafe-argument": 0,
+    "@typescript-eslint/no-unsafe-member-access": 0,
+    "@typescript-eslint/no-unsafe-call": 0,
+    "@typescript-eslint/no-unsafe-type-assertion": 48,
+    "@typescript-eslint/no-non-null-assertion": 140,
+    "@typescript-eslint/ban-ts-comment": 1
+  },
+  "projects": {
+    "tsconfig.check.json": [
+      "strict",
+      "noImplicitReturns",
+      "noFallthroughCasesInSwitch",
+      "noImplicitOverride"
+    ],
+    "tsconfig.json": [
+      "strict",
+      "noImplicitReturns",
+      "noFallthroughCasesInSwitch",
+      "noImplicitOverride"
+    ],
+    "tsconfig.node-tests.json": [
+      "strict",
+      "noImplicitReturns",
+      "noFallthroughCasesInSwitch",
+      "noImplicitOverride"
+    ],
+    "tsconfig.node-tools.json": [
+      "strict",
+      "noUncheckedIndexedAccess",
+      "exactOptionalPropertyTypes",
+      "noImplicitReturns",
+      "noFallthroughCasesInSwitch",
+      "noImplicitOverride",
+      "noPropertyAccessFromIndexSignature"
+    ]
+  }
+}
