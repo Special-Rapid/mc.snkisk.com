@@ -141,6 +141,9 @@
         overlay.style.display = "none";
         complete();
     }
+    function supportsText(bar) {
+        return "setText" in bar && typeof bar.setText === "function";
+    }
     function createBarController() {
         const loadingProgress = overlay.querySelector("[data-loading-progress]");
         if (!loadingProgress || !window.ProgressBar) {
@@ -168,7 +171,9 @@
                 autoStyleContainer: false,
             },
             step: function (state, progressBar) {
-                progressBar.setText(Math.round(progressBar.value() * 100) + " %");
+                if (supportsText(progressBar)) {
+                    progressBar.setText(Math.round(progressBar.value() * 100) + " %");
+                }
             },
         });
         bar.set(0);

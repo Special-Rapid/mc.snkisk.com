@@ -140,6 +140,10 @@
         complete();
     }
 
+    function supportsText(bar: object): bar is SiteProgressLabel {
+        return "setText" in bar && typeof bar.setText === "function";
+    }
+
     function createBarController() {
         const loadingProgress = overlay.querySelector<HTMLElement>("[data-loading-progress]");
 
@@ -169,7 +173,9 @@
                 autoStyleContainer: false,
             },
             step: function (state, progressBar) {
-                (progressBar as unknown as InstanceType<typeof ProgressBar.Line>).setText(Math.round(progressBar.value() * 100) + " %");
+                if (supportsText(progressBar)) {
+                    progressBar.setText(Math.round(progressBar.value() * 100) + " %");
+                }
             },
         });
 
