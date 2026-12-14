@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "id": "minecraft",
+  "defaultLocale": "ja",
+  "name": {
+    "ja": "Minecraft Production",
+    "en": "Minecraft Production"
+  },
+  "description": {
+    "ja": "ゲームの中で起きることを、体験・映像・仕組みのすべてから組み立てる制作ライン。",
+    "en": "Build what happens in a game through experiences, video, and the systems behind them."
+  },
+  "url": "https://mc.snkisk.com/",
+  "lifecycle": "released",
+  "visibility": "listed"
+}

@@ -1,2 +1,6 @@
 /*
   Content-Security-Policy: frame-ancestors 'self'
+
+/service.json
+  X-Registry-SHA256: 8ecce5cbf8167010e12803b529f76b0dd90ec2b4b43bdcefa848d4c2c3580acf
+  Cache-Control: no-store
