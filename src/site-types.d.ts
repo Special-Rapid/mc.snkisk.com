@@ -1,4 +1,5 @@
 type SiteMedia = HTMLImageElement | HTMLVideoElement;
+type SiteProgressLabel = Pick<InstanceType<typeof ProgressBar.Line>, "setText">;
 type SiteMediaState = 'loading' | 'loaded' | 'error';
 type SiteTheme = 'light' | 'dark';
 type SiteLanguage = 'ja' | 'en';

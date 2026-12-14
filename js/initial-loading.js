@@ -164,6 +164,12 @@
                     progress: mediaReady.getVideoDisplayProgress(video),
                 });
             }
+            // The error event can precede this script on a fast failure.
+            if (video.error) {
+                tracker.failTask(taskId);
+                resolve();
+                return;
+            }
             if (mediaReady.isMediaLoaded(video)) {
                 syncProgress();
                 ensureVideoPlayback(video);

@@ -1,0 +1,6 @@
+{
+  "project": "tsconfig.check.json",
+  "type": "Parameters<SiteProgressLabel[\"setText\"]>[0]",
+  "accept": "'50 %'",
+  "reject": "50"
+}
