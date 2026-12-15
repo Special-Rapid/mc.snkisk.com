@@ -47,10 +47,40 @@ function renderFooterLinks(footerTarget) {
         linksContainer.style.display = "none";
     }
 }
+function syncFooterStatus() {
+    const root = document.documentElement;
+    document.querySelectorAll('footer snkisk-status[service="minecraft"]').forEach((node) => {
+        node.lang = root.lang || "ja";
+        node.setAttribute("theme", root.dataset.colorScheme || "auto");
+    });
+}
+function loadFooterStatus(target) {
+    if (location.origin !== "https://mc.snkisk.com")
+        return;
+    const link = target.querySelector('footer a[href="https://status.snkisk.com/"]');
+    if (!link || target.querySelector("snkisk-status"))
+        return;
+    const widget = document.createElement("snkisk-status");
+    widget.setAttribute("service", "minecraft");
+    widget.setAttribute("managed", "");
+    widget.setAttribute("variant", "compact");
+    (link.closest("p") ?? link).before(widget);
+    syncFooterStatus();
+    if (document.querySelector("script[data-status-module]"))
+        return;
+    const script = document.createElement("script");
+    script.type = "module";
+    script.dataset.statusModule = "";
+    script.referrerPolicy = "no-referrer";
+    script.src = "/assets/status/widget-1.1.0.js";
+    document.head.append(script);
+}
+document.addEventListener("sitepreferenceschange", syncFooterStatus);
 async function includeFooter(target, path) {
     try {
         await window.SiteComponentInclude.loadIntoTarget(target, path);
         renderFooterLinks(target);
+        loadFooterStatus(target);
         document.dispatchEvent(new CustomEvent("sitepreferencescontentready", { detail: { target } }));
     }
     catch (error) {
