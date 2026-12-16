@@ -20,7 +20,7 @@ function buildHeaderNav(nav, links) {
         if (item.ariaLabel) {
             a.setAttribute("aria-label", String(item.ariaLabel));
         }
-        a.dataset.headerLinkIndex = String(index);
+        a.dataset['headerLinkIndex'] = String(index);
         li.appendChild(a);
         fragment.appendChild(li);
     });
@@ -32,7 +32,7 @@ function buildHeaderNav(nav, links) {
     nav.appendChild(fragment);
 }
 function renderHeaderContent(headerTarget) {
-    const raw = headerTarget.dataset.headerConfig;
+    const raw = headerTarget.dataset['headerConfig'];
     if (!raw) {
         return;
     }
@@ -95,9 +95,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         ...document.querySelectorAll("[data-header-include]"),
     ];
     const headerTarget = document.getElementById("site-header");
-    if (headerTarget && !headerTarget.dataset.headerInclude) {
-        headerTarget.dataset.headerInclude = "components/header.html";
+    if (headerTarget && !headerTarget.dataset['headerInclude']) {
+        headerTarget.dataset['headerInclude'] = "components/header.html";
         includeTargets.push(headerTarget);
     }
-    await Promise.all(includeTargets.map((target) => includeHeader(target, target.dataset.headerInclude)));
+    await Promise.all(includeTargets.map((target) => {
+        const path = target.dataset['headerInclude'];
+        if (path !== undefined)
+            return includeHeader(target, path);
+        return Promise.resolve();
+    }));
 });

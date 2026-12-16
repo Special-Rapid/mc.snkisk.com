@@ -28,12 +28,12 @@
             // URLの構文エラーも取得失敗と同じく初期待機の終端へ進める。
         }
         if (!key) {
-            if (target.dataset.loadingTaskId) window.__siteInitialLoadTracker?.failTask(target.dataset.loadingTaskId);
+            if (target.dataset['loadingTaskId']) window.__siteInitialLoadTracker?.failTask(target.dataset['loadingTaskId']);
             throw new Error("Unknown component path");
         }
         let html: string;
         try {
-            html = await loadText(path, { cache: "no-cache" }, target.dataset.loadingTaskId);
+            html = await loadText(path, { cache: "no-cache" }, target.dataset['loadingTaskId']);
         } catch {
             // 同じbuildに含まれる原本で復旧し、ナビゲーションを取得失敗で失わない。
             html = window.SiteComponentTemplates[key];

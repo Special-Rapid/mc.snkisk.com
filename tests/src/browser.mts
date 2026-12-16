@@ -150,7 +150,7 @@ async function advancing(page: Page) {
   }, first);
 }
 
-const base = process.env.MC_COMPARE_REF;
+const base = process.env['MC_COMPARE_REF'];
 if (base !== undefined && !/^[0-9a-f]{40}$/.test(base))
   throw new Error("Expected full base commit");
 const git = promisify(execFile);
@@ -332,7 +332,7 @@ async function check(scenario: Scenario, width: number, ref?: string) {
         assert.equal(await page.locator("#footer footer").count(), 0);
         assert.equal(await page.locator(overlay).isVisible(), true);
         progress.push(await visibleProgress(page));
-        assert.ok(progress[1] >= progress[0]);
+        assert.ok(progress[1] !== undefined && progress[0] !== undefined && progress[1] >= progress[0]);
         footer.release();
       }
     }

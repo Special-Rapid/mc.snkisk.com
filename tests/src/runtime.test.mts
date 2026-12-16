@@ -73,15 +73,15 @@ test('URL正規化で改行やtab付きの実行schemeを拒否する', () => {
 });
 test('動画bufferに穴があれば全体完了を誤認しない', () => {
  const { window } = context(); const video = new VideoElement();
- video.readyState = 4; video.buffered = { length: 2, start: i => [0, 8][i], end: i => [2, 10][i] };
+ video.readyState = 4; video.buffered = { length: 2, start: i => required([0, 8][i]), end: i => required([2, 10][i]) };
  assert.equal(window.SiteMediaReady.getVideoBufferedProgress(video), .2);
  assert.equal(window.SiteMediaReady.isVideoStrictReady(video), false);
 });
 test('JSON設定から文字列以外と不正構造を除外する', () => {
  const { sandbox } = context();
  const header = sandbox.parseSiteHeaderConfig('{"homeHref":123,"links":[null,{"href":"/","text":"Home","target":false}]}');
- assert.equal(header.homeHref, undefined); assert.equal(header.links[0].href, undefined);
- assert.equal(header.links[1].href, '/'); assert.equal(header.links[1].target, undefined);
+ assert.equal(header.homeHref, undefined); assert.equal(required(header.links[0]).href, undefined);
+ assert.equal(required(header.links[1]).href, '/'); assert.equal(required(header.links[1]).target, undefined);
  assert.equal(sandbox.parseSiteCtaConfig('null').primary.href, undefined);
  assert.equal(sandbox.parseSiteFooterLinks('{}').length, 0);
 });
@@ -91,9 +91,14 @@ test('trackerは有限単調な進捗と最初の終端状態を保持しsnapsho
  tracker.updateTask('image', { progress: .8 }); tracker.updateTask('image', { progress: .2 });
  assert.equal(tracker.getProgress().progress, .8);
  tracker.updateTask('image', { progress: Infinity, loadedBytes: NaN }); assert.equal(tracker.getProgress().progress, .8);
- const snapshot = tracker.getProgress(); snapshot.tasks[0].progress = -5;
+ const snapshot = tracker.getProgress(); required(snapshot.tasks[0]).progress = -5;
  assert.equal(tracker.getProgress().progress, .8);
  tracker.failTask('image'); tracker.completeTask('image'); tracker.updateTask('image', { progress: 0, isFailed: false });
- assert.equal(tracker.getProgress().isComplete, true); assert.equal(tracker.getProgress().tasks[0].isFailed, true);
+ assert.equal(tracker.getProgress().isComplete, true); assert.equal(required(tracker.getProgress().tasks[0]).isFailed, true);
  let calls = 0; const unsubscribe = tracker.subscribe(() => calls++); unsubscribe(); tracker.registerTask('later'); assert.equal(calls, 1);
 });
+
+function required<T>(value: T | undefined): T {
+    if (value === undefined) throw new Error('Missing fixture value');
+    return value;
+}

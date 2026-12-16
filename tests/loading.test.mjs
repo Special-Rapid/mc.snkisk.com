@@ -36,7 +36,7 @@ test('text loaderはHTTP失敗、期限切れ、呼出元cancelを成功扱い�
         signal.addEventListener('abort', () => reject(signal.reason), { once: true }); });
     const timed = textLoader(pendingFetch);
     const result = timed.load('/pending');
-    [...timed.timers.values()][0]();
+    required([...timed.timers.values()][0])();
     await assert.rejects(result, error => error.name === 'TimeoutError');
     assert.equal(timed.timers.size, 0);
     const caller = new AbortController();
@@ -67,7 +67,7 @@ test('壊れたcomplete画像は失敗として終端化しoverlayを解除す�
     window.eval(source('initial-loading'));
     const state = window.__siteInitialLoadTracker.getProgress();
     assert.equal(state.isComplete, true);
-    assert.equal(state.tasks[0].isFailed, true);
+    assert.equal(required(state.tasks[0]).isFailed, true);
     assert.equal(window.document.body.classList.contains('is-initial-loading'), false);
     assert.equal(completions, 1);
     image.dispatchEvent(new window.Event('load'));
@@ -82,8 +82,9 @@ test('無応答の画像にも期限があり、Skeleton再試行も期限後に
     window.SitePreferences = { getState: () => ({ language: 'en' }) };
     window.eval(source('skeleton-ui'));
     window.SiteSkeletonUI.init();
-    [...timers.values()][0]();
+    required([...timers.values()][0])();
     const button = wrapper.querySelector('button');
+    assert.ok(button);
     assert.equal(button.textContent, 'Reload');
     assert.equal(wrapper.getAttribute('aria-busy'), 'false');
     button.click();
@@ -91,7 +92,7 @@ test('無応答の画像にも期限があり、Skeleton再試行も期限後に
     button.click();
     assert.equal(image.src, firstSource);
     assert.equal(button.getAttribute('aria-disabled'), 'true');
-    [...timers.values()][0]();
+    required([...timers.values()][0])();
     assert.equal(button.getAttribute('aria-disabled'), 'false');
     assert.equal(button.textContent, 'Reload');
     Object.defineProperty(image, 'complete', { value: true });
@@ -141,7 +142,7 @@ test('header fallback stays available while the initial footer request is pendin
     try {
         const header = window.document.getElementById('site-header');
         const footer = window.document.getElementById('footer');
-        header.dataset.headerConfig = JSON.stringify({ links: [{ text: 'Survival', href: '#survival' }] });
+        header.dataset['headerConfig'] = JSON.stringify({ links: [{ text: 'Survival', href: '#survival' }] });
         let resolveFooter = () => assert.fail('Footer response is not pending');
         const footerResponse = new Promise(resolve => { resolveFooter = resolve; });
         window.SiteTextLoader = { load: async (url) => {
@@ -217,7 +218,8 @@ test('lazy画像は可視近傍で要求されるまで期限を開始しない'
     intersection([{ isIntersecting: true }]);
     assert.equal(timers.size, 1);
     assert.equal(disconnects, 1);
-    [...timers.values()][0]();
+    required([...timers.values()][0])();
+    assert.ok(image.parentElement);
     assert.equal(image.parentElement.classList.contains('is-media-error'), true);
     image.parentElement.__siteSkeletonCleanup();
     assert.equal(timers.size, 0);
@@ -232,7 +234,7 @@ test('不正構文のcomponent URLも失敗として終端化し初期待機を�
     await assert.rejects(window.SiteComponentInclude.loadIntoTarget(target, 'http://['), /Unknown component/);
     const state = window.__siteInitialLoadTracker.getProgress();
     assert.equal(state.isComplete, true);
-    assert.equal(state.tasks[0].isFailed, true);
+    assert.equal(required(state.tasks[0]).isFailed, true);
     assert.equal(window.__siteInitialLoadComplete, true);
     assert.equal(window.document.body.classList.contains('is-initial-loading'), false);
     value.window.close();
@@ -250,7 +252,7 @@ for (const reason of ['timeout', 'caller-cancel']) {
                     return;
                 seen = true;
                 if (reason === 'timeout')
-                    [...timers.values()][0]();
+                    required([...timers.values()][0])();
                 else
                     caller.abort();
             });
@@ -273,14 +275,14 @@ test('動画40秒失敗終端後の遅着イベントは終端と完了通知を
     window.addEventListener('site:initial-load-complete', () => completions++);
     window.eval(source('initial-loading'));
     assert.equal(window.__siteInitialLoadTracker.getProgress().isComplete, false);
-    [...timers.values()][0]();
-    assert.equal(window.__siteInitialLoadTracker.getProgress().tasks[0].isFailed, true);
+    required([...timers.values()][0])();
+    assert.equal(required(window.__siteInitialLoadTracker.getProgress().tasks[0]).isFailed, true);
     assert.equal(completions, 1);
     assert.equal(timers.size, 0);
     for (const event of ['error', 'canplaythrough', 'progress'])
         video.dispatchEvent(new window.Event(event));
     assert.equal(completions, 1);
-    assert.equal(window.__siteInitialLoadTracker.getProgress().tasks[0].isFailed, true);
+    assert.equal(required(window.__siteInitialLoadTracker.getProgress().tasks[0]).isFailed, true);
     value.window.close();
 });
 for (const reduced of [false, true]) {
@@ -309,7 +311,7 @@ test('a video error already present before initialization settles once without a
         const state = window.__siteInitialLoadTracker.getProgress();
         assert.ok(state.isComplete);
         assert.equal(state.tasks.length, 1);
-        assert.equal(state.tasks[0]?.isFailed, true);
+        assert.equal(required(state.tasks[0])?.isFailed, true);
         assert.equal(timers.size, 0);
         video.dispatchEvent(new window.Event('error'));
         video.dispatchEvent(new window.Event('canplaythrough'));
@@ -319,3 +321,8 @@ test('a video error already present before initialization settles once without a
         value.window.close();
     }
 });
+function required(value) {
+    if (value === undefined)
+        throw new Error('Missing fixture value');
+    return value;
+}

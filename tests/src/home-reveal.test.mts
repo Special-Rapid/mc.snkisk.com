@@ -28,7 +28,7 @@ function fixture({ home = true, reduced = false, jquery = true, overlay = true, 
     const timers = new Map<number, { callback: () => void; delay: number }>();
     const frames: FrameRequestCallback[] = [];
     const motion = new dom.window.EventTarget();
-    const introRegistrations: Array<{ type: string; signal?: AbortSignal }> = [];
+    const introRegistrations: Array<{ type: string; signal: AbortSignal | undefined }> = [];
     const introTypes = new Set(['sitepreferencescontentready', 'resize', 'pointerdown', 'wheel', 'touchmove', 'keydown', 'focusin', 'hashchange', 'pagehide', 'pageshow', 'change']);
     for (const target of [browser as unknown as EventTarget, browser.document, motion as unknown as EventTarget]) {
         const add = target.addEventListener.bind(target);

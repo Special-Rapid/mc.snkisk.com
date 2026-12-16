@@ -87,13 +87,13 @@ function parseSiteHeaderConfig(raw: string): SiteHeaderConfig {
     const value: unknown = JSON.parse(raw);
     const record = siteConfigRecord(value);
     return { ...siteStringFields(value, ["headerClass", "brandClass", "brandAriaLabel", "homeHref", "navClass"]),
-        links: Array.isArray(record.links) ? record.links.map(parseSiteLink) : [] };
+        links: Array.isArray(record['links']) ? record['links'].map(parseSiteLink) : [] };
 }
 function parseSiteCtaConfig(raw: string): SiteCtaConfig {
     const value: unknown = JSON.parse(raw);
     const record = siteConfigRecord(value);
     return { ...siteStringFields(value, ["kicker", "title", "body", "sub"]),
-        primary: parseSiteLink(record.primary), secondary: parseSiteLink(record.secondary) };
+        primary: parseSiteLink(record['primary']), secondary: parseSiteLink(record['secondary']) };
 }
 function parseSiteFooterLinks(raw: string): SiteLinkConfig[] {
     const value: unknown = JSON.parse(raw);

@@ -1,5 +1,5 @@
 function renderCtaContent(ctaTarget: HTMLElement) {
-    let raw = ctaTarget.dataset.ctaConfig;
+    let raw = ctaTarget.dataset['ctaConfig'];
 
     const kicker = ctaTarget.querySelector<HTMLElement>(".cta-kicker");
     const title = ctaTarget.querySelector<HTMLElement>(".cta-title");
@@ -8,23 +8,23 @@ function renderCtaContent(ctaTarget: HTMLElement) {
     const primary = ctaTarget.querySelector<HTMLAnchorElement>(".cta-primary");
     const secondary = ctaTarget.querySelector<HTMLAnchorElement>(".cta-secondary");
 
-    if (!raw && ctaTarget.dataset.ctaTitle) {
+    if (!raw && ctaTarget.dataset['ctaTitle']) {
         raw = JSON.stringify({
-            kicker: ctaTarget.dataset.ctaKicker,
-            title: ctaTarget.dataset.ctaTitle,
-            body: ctaTarget.dataset.ctaBody,
-            sub: ctaTarget.dataset.ctaSub,
+            kicker: ctaTarget.dataset['ctaKicker'],
+            title: ctaTarget.dataset['ctaTitle'],
+            body: ctaTarget.dataset['ctaBody'],
+            sub: ctaTarget.dataset['ctaSub'],
             primary: {
-                text: ctaTarget.dataset.ctaPrimaryText,
-                href: ctaTarget.dataset.ctaPrimaryHref,
-                target: ctaTarget.dataset.ctaPrimaryTarget,
-                rel: ctaTarget.dataset.ctaPrimaryRel,
+                text: ctaTarget.dataset['ctaPrimaryText'],
+                href: ctaTarget.dataset['ctaPrimaryHref'],
+                target: ctaTarget.dataset['ctaPrimaryTarget'],
+                rel: ctaTarget.dataset['ctaPrimaryRel'],
             },
             secondary: {
-                text: ctaTarget.dataset.ctaSecondaryText,
-                href: ctaTarget.dataset.ctaSecondaryHref,
-                target: ctaTarget.dataset.ctaSecondaryTarget,
-                rel: ctaTarget.dataset.ctaSecondaryRel,
+                text: ctaTarget.dataset['ctaSecondaryText'],
+                href: ctaTarget.dataset['ctaSecondaryHref'],
+                target: ctaTarget.dataset['ctaSecondaryTarget'],
+                rel: ctaTarget.dataset['ctaSecondaryRel'],
             },
         });
     }
@@ -77,12 +77,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     const includeTargets = [...document.querySelectorAll<HTMLElement>("[data-cta-include]")];
 
     const ctaTarget = document.getElementById("cta");
-    if (ctaTarget && !ctaTarget.dataset.ctaInclude) {
-        ctaTarget.dataset.ctaInclude = "components/cta.html";
+    if (ctaTarget && !ctaTarget.dataset['ctaInclude']) {
+        ctaTarget.dataset['ctaInclude'] = "components/cta.html";
         includeTargets.push(ctaTarget);
     }
 
     await Promise.all(
-        includeTargets.map((target) => includeCta(target, target.dataset.ctaInclude!))
+        includeTargets.map((target) => {
+            const path = target.dataset['ctaInclude'];
+            if (path !== undefined) return includeCta(target, path);
+            return Promise.resolve();
+        })
     );
 });
