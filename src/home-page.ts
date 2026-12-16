@@ -9,10 +9,10 @@
         const texts = ["Explore", "Create", "Survive", "Battle"];
         let index = 0;
 
-        rotatingElement.textContent = texts[index];
+        rotatingElement.textContent = texts[index] ?? "Explore";
         rotatingElement.addEventListener("animationiteration", () => {
             index = (index + 1) % texts.length;
-            rotatingElement.textContent = texts[index];
+            rotatingElement.textContent = texts[index] ?? "Explore";
         });
     }
 

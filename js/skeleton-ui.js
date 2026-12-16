@@ -22,10 +22,10 @@
         wrapper.classList.toggle("is-media-error", state === "error");
     }
     function getOriginalSource(media) {
-        if (!media.dataset.skeletonOriginalSrc) {
-            media.dataset.skeletonOriginalSrc = media.currentSrc || media.getAttribute("src") || "";
+        if (!media.dataset['skeletonOriginalSrc']) {
+            media.dataset['skeletonOriginalSrc'] = media.currentSrc || media.getAttribute("src") || "";
         }
-        return media.dataset.skeletonOriginalSrc;
+        return media.dataset['skeletonOriginalSrc'];
     }
     function getRetrySource(src) {
         try {
@@ -67,7 +67,7 @@
         let lazyObserver;
         let restoreTabIndex = null;
         const previousMedia = wrapper.__siteSkeletonMedia;
-        if (!shouldForce && wrapper.dataset.skeletonUiInitialized === "true" && previousMedia === media) {
+        if (!shouldForce && wrapper.dataset['skeletonUiInitialized'] === "true" && previousMedia === media) {
             return;
         }
         if (typeof wrapper.__siteSkeletonCleanup === "function") {
@@ -196,7 +196,7 @@
         mediaEvents.forEach((eventName) => {
             media.addEventListener(eventName, syncState);
         });
-        wrapper.dataset.skeletonUiInitialized = "true";
+        wrapper.dataset['skeletonUiInitialized'] = "true";
         wrapper.__siteSkeletonMedia = media;
         wrapper.__siteSkeletonCleanup = () => {
             window.clearTimeout(timeoutId);

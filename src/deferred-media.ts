@@ -5,36 +5,36 @@
 
     function createDeferredImage(wrapper: HTMLElement) {
         const image = document.createElement("img");
-        const src = wrapper.dataset.mediaSrc || "";
+        const src = wrapper.dataset['mediaSrc'] || "";
 
         image.src = src;
-        image.alt = wrapper.dataset.mediaAlt || "";
+        image.alt = wrapper.dataset['mediaAlt'] || "";
 
-        if (wrapper.dataset.mediaLoading) {
-            image.loading = wrapper.dataset.mediaLoading as HTMLImageElement["loading"];
+        if (wrapper.dataset['mediaLoading']) {
+            image.setAttribute("loading", wrapper.dataset['mediaLoading']);
         }
 
-        if (wrapper.dataset.mediaDecoding) {
-            image.decoding = wrapper.dataset.mediaDecoding as HTMLImageElement["decoding"];
+        if (wrapper.dataset['mediaDecoding']) {
+            image.setAttribute("decoding", wrapper.dataset['mediaDecoding']);
         }
 
-        if (wrapper.dataset.mediaFetchpriority) {
-            image.setAttribute("fetchpriority", wrapper.dataset.mediaFetchpriority);
+        if (wrapper.dataset['mediaFetchpriority']) {
+            image.setAttribute("fetchpriority", wrapper.dataset['mediaFetchpriority']);
         }
 
-        if (wrapper.dataset.mediaSrcset) {
-            image.srcset = wrapper.dataset.mediaSrcset;
+        if (wrapper.dataset['mediaSrcset']) {
+            image.srcset = wrapper.dataset['mediaSrcset'];
         }
 
-        if (wrapper.dataset.mediaSizes) {
-            image.sizes = wrapper.dataset.mediaSizes;
+        if (wrapper.dataset['mediaSizes']) {
+            image.sizes = wrapper.dataset['mediaSizes'];
         }
 
         return image;
     }
 
     function ensureDeferredMedia(wrapper: HTMLElement) {
-        if (!wrapper || wrapper.dataset.deferredMediaInserted === "true") {
+        if (!wrapper || wrapper.dataset['deferredMediaInserted'] === "true") {
             return;
         }
 
@@ -42,7 +42,7 @@
         const retryButton = wrapper.querySelector(".skeleton-media__retry");
 
         wrapper.insertBefore(image, retryButton || null);
-        wrapper.dataset.deferredMediaInserted = "true";
+        wrapper.dataset['deferredMediaInserted'] = "true";
         document.dispatchEvent(new CustomEvent("sitepreferencescontentready", { detail: { target: wrapper } }));
 
         if (window.SiteSkeletonUI && typeof window.SiteSkeletonUI.initWrapper === "function") {
@@ -78,7 +78,7 @@
         });
 
         wrappers.forEach((wrapper) => {
-            if (wrapper.dataset.deferredMediaInserted === "true") {
+            if (wrapper.dataset['deferredMediaInserted'] === "true") {
                 return;
             }
 

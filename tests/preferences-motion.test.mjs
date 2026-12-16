@@ -224,7 +224,7 @@ test('editing, composition, selected text, loader and intro bypass motion withou
         assert.equal(ctx.effects.length, 0);
         ctx.w.document.documentElement.classList.remove('home-reveal-running');
         const overlay = ctx.w.document.createElement('div');
-        overlay.dataset.loadingOverlay = '';
+        overlay.dataset['loadingOverlay'] = '';
         ctx.w.document.body.prepend(overlay);
         ctx.choose('language', 'en');
         assert.equal(ctx.effects.length, 0);
@@ -260,7 +260,7 @@ test('footer anchor follows translated layout and user scroll stops compensation
         assert.equal(group.getBoundingClientRect().top, top);
         // FLIP uses viewport deltas: footer compensation must not be added twice.
         const incoming = ctx.live().find(effect => effect.element.id === 'copy' && effect.duration === 220);
-        assert.equal(incoming.frames[0].translate, '0px 40px');
+        assert.equal(required(incoming.frames[0])['translate'], '0px 40px');
         ctx.setScroll(80);
         ctx.advance(400);
         assert.equal(ctx.w.scrollY, 80);
@@ -354,7 +354,7 @@ test('footer transactions keep document height atomic and need no animation-fram
         ctx.choose('language', 'en');
         ctx.advance(100);
         assert.equal(ctx.w.scrollY, 40);
-        assert.ok(ctx.live().every(effect => effect.frames.every(frame => frame.height === undefined)));
+        assert.ok(ctx.live().every(effect => effect.frames.every(frame => frame['height'] === undefined)));
         assert.equal(ctx.jobs.size, 1, 'only the bounded incoming cleanup timer remains');
         ctx.advance(220);
         assert.equal(ctx.live().length, 0);
@@ -448,10 +448,11 @@ test('unanchored text-only boxes retain bounded real-height motion', async () =>
         ctx.w.document.querySelector('.site-preferences--footer').classList.remove('site-preferences--footer');
         ctx.choose('language', 'en');
         ctx.advance(100);
-        const layout = ctx.live().find(effect => effect.frames[0].height !== undefined);
+        const layout = ctx.live().find(effect => required(effect.frames[0])['height'] !== undefined);
+        assert.ok(layout);
         assert.equal(layout.duration, 220);
-        assert.equal(layout.frames[0].height, '50px');
-        assert.equal(layout.frames[1].height, '70px');
+        assert.equal(required(layout.frames[0])['height'], '50px');
+        assert.equal(required(layout.frames[1])['height'], '70px');
         ctx.advance(220);
         assert.equal(ctx.live().length, 0);
     }
@@ -483,22 +484,22 @@ test('theme source is exposed at restoration and stays independent through manua
     const ctx = await start();
     try {
         const root = ctx.w.document.documentElement;
-        assert.equal(root.dataset.themeSource, 'auto');
+        assert.equal(root.dataset['themeSource'], 'auto');
         ctx.choose('theme', 'dark');
-        assert.equal(root.dataset.themeSource, 'manual');
+        assert.equal(root.dataset['themeSource'], 'manual');
         ctx.choose('language', 'en');
         ctx.advance(320);
-        assert.equal(root.dataset.themeSource, 'manual');
+        assert.equal(root.dataset['themeSource'], 'manual');
         ctx.choose('theme', 'system');
-        assert.equal(root.dataset.themeSource, 'auto');
+        assert.equal(root.dataset['themeSource'], 'auto');
         ctx.changeMedia('(prefers-color-scheme: dark)', true);
-        assert.equal(root.dataset.themeSource, 'auto');
-        assert.equal(root.dataset.colorScheme, 'dark');
+        assert.equal(root.dataset['themeSource'], 'auto');
+        assert.equal(root.dataset['colorScheme'], 'dark');
         ctx.choose('theme', 'light');
         ctx.changeMedia('(prefers-color-scheme: dark)', false);
-        assert.equal(root.dataset.themeSource, 'manual');
+        assert.equal(root.dataset['themeSource'], 'manual');
         ctx.api().resetToAutomatic();
-        assert.equal(root.dataset.themeSource, 'auto');
+        assert.equal(root.dataset['themeSource'], 'auto');
     }
     finally {
         ctx.close();
@@ -519,11 +520,11 @@ html[data-color-scheme="dark"] footer p{color:rgb(243,247,250)}`;
             const footerEffects = ctx.live().filter(effect => effect.element.closest('footer'));
             const paintTween = footerEffects.some(effect => ['backgroundColor', 'color'].some(key => {
                 const property = key;
-                return effect.frames[0][property] !== effect.frames[effect.frames.length - 1][property];
+                return required(effect.frames[0])[property] !== required(effect.frames[effect.frames.length - 1])[property];
             }));
             assert.equal(paintTween, pageClass === '');
-            assert.ok(footerEffects.some(effect => effect.frames[0].borderTopColor !== effect.frames[effect.frames.length - 1].borderTopColor), 'footer borders keep their smooth transition');
-            assert.ok(ctx.live().some(effect => effect.element === ctx.w.document.body && effect.frames[0].backgroundColor !== effect.frames[effect.frames.length - 1].backgroundColor), 'other page paint still animates');
+            assert.ok(footerEffects.some(effect => required(effect.frames[0])['borderTopColor'] !== required(effect.frames[effect.frames.length - 1])['borderTopColor']), 'footer borders keep their smooth transition');
+            assert.ok(ctx.live().some(effect => effect.element === ctx.w.document.body && required(effect.frames[0])['backgroundColor'] !== required(effect.frames[effect.frames.length - 1])['backgroundColor']), 'other page paint still animates');
             ctx.advance(280);
             assert.equal(ctx.live().length, 0);
             assert.equal(ctx.jobs.size, 0);
@@ -532,4 +533,9 @@ html[data-color-scheme="dark"] footer p{color:rgb(243,247,250)}`;
             ctx.close();
         }
     });
+}
+function required(value) {
+    if (value === undefined)
+        throw new Error('Missing fixture value');
+    return value;
 }

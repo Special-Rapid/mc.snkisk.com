@@ -77,7 +77,7 @@
                 seenTargets.add(target);
                 const path = target.dataset[definition.attribute] || definition.defaultPath;
                 const taskId = `${definition.prefix}:${path}:${index}`;
-                target.dataset.loadingTaskId = taskId;
+                target.dataset['loadingTaskId'] = taskId;
                 if (!target.dataset[definition.attribute]) {
                     target.dataset[definition.attribute] = path;
                 }
@@ -286,7 +286,7 @@
     document.body.classList.add("is-initial-loading");
     initialMedia.forEach((media, index) => {
         const taskId = `media:${index}`;
-        media.dataset.loadingTaskId = taskId;
+        media.dataset['loadingTaskId'] = taskId;
         tracker.registerTask(taskId, {
             kind: media instanceof HTMLVideoElement ? "video" : "image",
             label: media.currentSrc || media.getAttribute("src") || `media-${index}`,
@@ -297,7 +297,7 @@
     });
     registerIncludeTasks(tracker);
     const mediaTasks = initialMedia.map((media, index) => {
-        const taskId = media.dataset.loadingTaskId || `media:${index}`;
+        const taskId = media.dataset['loadingTaskId'] || `media:${index}`;
         return waitForMedia(media, tracker, taskId);
     });
     if (!mediaTasks.length && tracker.getProgress().isComplete) {

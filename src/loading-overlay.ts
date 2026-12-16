@@ -17,7 +17,7 @@
     // Decorative home-only reveal starts after the overlay is actually gone.
     // Keep the existing tracker, buffer requirements and include waits untouched.
     const root = document.documentElement;
-    const hasHomeHero = root.dataset.viewTheme === "home" &&
+    const hasHomeHero = root.dataset['viewTheme'] === "home" &&
         Boolean(document.querySelector(".firstview-text-container"));
     let revealTimer = 0;
     let cleanupTimer = 0;
@@ -102,7 +102,7 @@
     function didHideOverlay() {
         if (overlayHidden) return;
         overlayHidden = true;
-        overlay.dataset.loadingOverlayHidden = "true";
+        overlay.dataset['loadingOverlayHidden'] = "true";
         window.dispatchEvent(new CustomEvent("site:loading-overlay-hidden"));
         if (!root.classList.contains("home-reveal-pending")) return;
         revealTimer = window.setTimeout(() => {

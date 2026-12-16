@@ -249,8 +249,8 @@
         languageSource: supportedLanguages.has(stored(storageKeys.language)) ? "manual" : "auto",
     };
     // Apply before the stylesheet is parsed so the selected device/manual theme never flashes.
-    document.documentElement.dataset.colorScheme = state.theme;
-    document.documentElement.dataset.themeSource = state.themeSource;
+    document.documentElement.dataset['colorScheme'] = state.theme;
+    document.documentElement.dataset['themeSource'] = state.themeSource;
     document.documentElement.lang = state.language;
     document.documentElement.dir = "ltr";
     document.documentElement.style.colorScheme = state.theme;
@@ -265,7 +265,7 @@
     const originalAttributes = new WeakMap();
     let originalTitle;
     function viewName() {
-        return document.documentElement.dataset.viewTheme ||
+        return document.documentElement.dataset['viewTheme'] ||
             (document.body?.classList.contains("licenses-page") ? "licenses" :
                 document.body?.classList.contains("not-found-page") ? "notFound" : "");
     }
@@ -284,16 +284,19 @@
     function applyOverride(element, translation) {
         let record = overrides.get(element);
         if (!record) {
-            record = { groups: [[]], originals: new Map(), breaks: [] };
+            let group = [];
+            const initial = { groups: [group], originals: new Map(), breaks: [] };
+            record = initial;
             const collect = (parent) => {
                 for (const child of parent.childNodes) {
                     if (child instanceof Text) {
-                        record.groups[record.groups.length - 1].push(child);
-                        record.originals.set(child, child.data);
+                        group.push(child);
+                        initial.originals.set(child, child.data);
                     }
                     else if (child instanceof HTMLBRElement) {
-                        record.breaks.push({ node: child, style: child.getAttribute("style") });
-                        record.groups.push([]);
+                        initial.breaks.push({ node: child, style: child.getAttribute("style") });
+                        group = [];
+                        initial.groups.push(group);
                     }
                     else if (child instanceof Element && !ignored(child))
                         collect(child);
@@ -420,7 +423,7 @@
         if (originalTitle === undefined && document.readyState !== "loading")
             originalTitle = document.title;
         if (originalTitle !== undefined)
-            document.title = state.language === "en" && Object.prototype.hasOwnProperty.call(titles, view) ? titles[view] : originalTitle;
+            document.title = state.language === "en" && Object.prototype.hasOwnProperty.call(titles, view) ? titles[view] ?? originalTitle : originalTitle;
         document.documentElement.style.colorScheme = state.theme;
         const updateMeta = (name, content) => {
             let meta = document.querySelector(`meta[name="${name}"]`);
@@ -486,7 +489,7 @@
             pvp: "A practical Minecraft PVP guide from combat fundamentals to advanced techniques.",
             build: "An immersive visual guide to Minecraft construction, scale, and worldbuilding through grand temples.",
         };
-        const view = document.documentElement.dataset.viewTheme;
+        const view = document.documentElement.dataset['viewTheme'];
         if (view && Object.prototype.hasOwnProperty.call(descriptions, view)) {
             document.querySelectorAll('meta[name="description"], meta[property="og:description"]').forEach((meta) => applyAttribute(meta, "content", descriptions[view]));
         }
@@ -509,9 +512,13 @@
             setControlText(controls.querySelector("[data-theme-label]"), copy.theme);
             setControlText(controls.querySelector("[data-language-label]"), copy.language);
             controls.querySelectorAll("[data-preference-copy]").forEach((option) => {
-                const key = option.dataset.preferenceCopy;
-                if (Object.prototype.hasOwnProperty.call(copy, key))
-                    setControlText(option, copy[key]);
+                const key = option.dataset['preferenceCopy'];
+                const labels = copy;
+                if (key && Object.prototype.hasOwnProperty.call(labels, key)) {
+                    const label = labels[key];
+                    if (label !== undefined)
+                        setControlText(option, label);
+                }
             });
             const theme = controls.querySelector("[data-theme-select]");
             const language = controls.querySelector("[data-language-select]");
@@ -662,7 +669,7 @@
         languageAnimations = [];
         languageAnchor = undefined;
         pendingLanguage = undefined;
-        delete document.documentElement.dataset.preferenceLanguageMoving;
+        delete document.documentElement.dataset['preferenceLanguageMoving'];
     }
     function finishLanguageMotion(keepAnchor = true) {
         const request = pendingLanguage;
@@ -721,7 +728,7 @@
         const anchor = request.anchor && anchorBounds && inViewport(anchorBounds)
             ? { element: request.anchor, top: anchorBounds.top, x: window.scrollX } : undefined;
         stopLanguageMotion();
-        document.documentElement.dataset.preferenceLanguageMoving = "";
+        document.documentElement.dataset['preferenceLanguageMoving'] = "";
         state.language = request.value;
         state.languageSource = request.source;
         apply(request.anchor);
@@ -730,10 +737,13 @@
             // Batch natural-size reads before any animated dimensions are installed.
             const newSizes = boxes.map(element => element.getBoundingClientRect());
             boxes.forEach((element, index) => {
-                if (Math.abs(sizes[index].height - newSizes[index].height) > 0.5) {
+                const startSize = sizes[index], endSize = newSizes[index];
+                if (!startSize || !endSize)
+                    return;
+                if (Math.abs(startSize.height - endSize.height) > 0.5) {
                     playLanguage(element, [
-                        { height: `${sizes[index].height}px`, overflow: "clip" },
-                        { height: `${newSizes[index].height}px`, overflow: "clip" },
+                        { height: `${startSize.height}px`, overflow: "clip" },
+                        { height: `${endSize.height}px`, overflow: "clip" },
                     ], LANGUAGE_IN_MS, "ease-out");
                 }
             });
@@ -741,11 +751,13 @@
                 languageAnchor = anchor;
             const positions = text.map(element => element.getBoundingClientRect());
             text.forEach((element, index) => {
-                const previous = before.get(element);
-                if (!element.isConnected || protectedMotionElement(element) || previous.text === element.textContent || !inViewport(positions[index]))
+                const previous = before.get(element), position = positions[index];
+                if (!previous || !position)
                     return;
-                const dx = previous.rect.left - positions[index].left;
-                const dy = previous.rect.top - positions[index].top;
+                if (!element.isConnected || protectedMotionElement(element) || previous.text === element.textContent || !inViewport(position))
+                    return;
+                const dx = previous.rect.left - position.left;
+                const dy = previous.rect.top - position.top;
                 playLanguage(element, [
                     { ...textBlurred, translate: `${dx}px ${dy}px` },
                     { ...textBlurred, offset: 0.12 },
@@ -765,7 +777,7 @@
             finishLanguageMotion();
         else
             stopLanguageMotion();
-        pendingLanguage = { value, source, anchor };
+        pendingLanguage = anchor ? { value, source, anchor } : { value, source };
         updateControls();
         if (value === state.language || !canAnimatePreferences()) {
             finishLanguageMotion();
@@ -796,8 +808,8 @@
         const restoreSelection = preserveSelection();
         const scrollX = window.scrollX;
         const scrollY = window.scrollY;
-        document.documentElement.dataset.colorScheme = state.theme;
-        document.documentElement.dataset.themeSource = state.themeSource;
+        document.documentElement.dataset['colorScheme'] = state.theme;
+        document.documentElement.dataset['themeSource'] = state.themeSource;
         updateMetadata();
         applyTextTranslations();
         updateLocalizedAttributes();
@@ -865,7 +877,7 @@
             catch (_) { /* Best-effort cleanup. */ }
         }
         themeAnimations = [];
-        delete document.documentElement.dataset.preferenceThemeMoving;
+        delete document.documentElement.dataset['preferenceThemeMoving'];
         if (active)
             updateMetadata();
     }
@@ -896,12 +908,17 @@
                 // Keep their readable text/surface pair atomic instead of tweening
                 // the background beneath an already-switched foreground.
                 const atomicFooterPaint = !!element.closest(".pvp-detail-page footer, .build-detail-page footer");
-                for (const property of Object.keys(after[index])) {
+                const oldPaint = before[index], newPaint = after[index];
+                if (!oldPaint || !newPaint)
+                    return;
+                for (const property of ["backgroundColor", "borderTopColor", "borderRightColor", "borderBottomColor", "borderLeftColor", "color"]) {
+                    if (!(property in newPaint))
+                        continue;
                     if (atomicFooterPaint && (property === "color" || property === "backgroundColor"))
                         continue;
-                    if (before[index][property] !== after[index][property]) {
-                        from[property] = before[index][property];
-                        to[property] = after[index][property];
+                    if (oldPaint[property] !== newPaint[property]) {
+                        from[property] = oldPaint[property];
+                        to[property] = newPaint[property];
                     }
                 }
                 if (!Object.keys(from).length)
@@ -920,7 +937,7 @@
                 void animation.finished.catch(() => { });
                 themeAnimations.push(animation);
             });
-            document.documentElement.dataset.preferenceThemeMoving = "";
+            document.documentElement.dataset['preferenceThemeMoving'] = "";
             themeTimer = window.setTimeout(() => { if (themeGeneration === generation)
                 finishThemeMotion(); }, THEME_MS);
         }
@@ -1009,7 +1026,7 @@
         if (!document.querySelector("[data-site-preferences]") && document.body.classList.contains("not-found-page")) {
             const controls = document.createElement("div");
             controls.className = "site-preferences site-preferences--standalone";
-            controls.dataset.sitePreferences = "";
+            controls.dataset['sitePreferences'] = "";
             controls.setAttribute("role", "group");
             controls.innerHTML = `<label class="site-preferences__field">
     <span data-theme-label></span>

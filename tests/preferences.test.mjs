@@ -342,9 +342,9 @@ test('EN選択後に遅延挿入されるメディアもcontentreadyで翻訳す
     try {
         ctx.loadComponents();
         const wrapper = ctx.document.createElement('div');
-        wrapper.dataset.deferredMedia = '';
-        wrapper.dataset.mediaSrc = '/image.webp';
-        wrapper.dataset.mediaAlt = '畑と家畜が揃ったサバイバル農場';
+        wrapper.dataset['deferredMedia'] = '';
+        wrapper.dataset['mediaSrc'] = '/image.webp';
+        wrapper.dataset['mediaAlt'] = '畑と家畜が揃ったサバイバル農場';
         ctx.document.body.appendChild(wrapper);
         ctx.window.SiteSkeletonUI = { initWrapper() { } };
         ctx.window.eval(read('js/deferred-media.js'));
@@ -353,7 +353,7 @@ test('EN選択後に遅延挿入されるメディアもcontentreadyで翻訳す
         assert.equal(image.alt, 'Survival farm with crops and livestock');
         toggleLanguage(ctx);
         assert.equal(wrapper.querySelector('img'), image);
-        assert.equal(image.alt, wrapper.dataset.mediaAlt);
+        assert.equal(image.alt, wrapper.dataset['mediaAlt']);
     }
     finally {
         ctx.dom.window.close();
@@ -577,7 +577,7 @@ test('invalid native values and unrelated selects cannot mutate preferences or s
         choose(ctx, 'theme', 'untrusted');
         choose(ctx, 'language', 'untrusted');
         const outside = ctx.document.createElement('select');
-        outside.dataset.themeSelect = '';
+        outside.dataset['themeSelect'] = '';
         outside.innerHTML = '<option value="dark">Dark</option>';
         ctx.document.body.appendChild(outside);
         outside.dispatchEvent(new ctx.window.Event('change', { bubbles: true }));
@@ -598,7 +598,7 @@ test('native selections retain legacy stored values on relaunch and independent 
     first.dom.window.close();
     const ctx = await start({ saved, removeThrows: true });
     try {
-        assert.equal(ctx.document.documentElement.dataset.themeSource, 'manual');
+        assert.equal(ctx.document.documentElement.dataset['themeSource'], 'manual');
         ctx.loadComponents();
         assert.equal(ctx.document.querySelector('[data-theme-select]').value, 'dark');
         assert.equal(ctx.document.querySelector('[data-language-select]').value, 'en');
@@ -607,7 +607,7 @@ test('native selections retain legacy stored values on relaunch and independent 
         assert.equal(state(ctx).language, 'ja');
         assert.equal(state(ctx).themeSource, 'manual');
         assert.equal(state(ctx).theme, 'dark');
-        assert.equal(ctx.document.documentElement.dataset.themeSource, 'manual');
+        assert.equal(ctx.document.documentElement.dataset['themeSource'], 'manual');
         assert.deepEqual(ctx.removals, [languageKey]);
         assert.equal(ctx.store.get(languageKey), 'en', 'failure fixture retains persisted value but does not reapply it');
         assertNoReload(ctx);

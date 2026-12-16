@@ -281,7 +281,7 @@ test('言語往復で本文の前向き・後ろ向きSelectionの端点と非�
         ctx.loadComponents();
         const text = [...ctx.document.querySelector<HTMLElement>('.build-story h2')!.childNodes].find(node => node.nodeType === 3 && (node as Text).data.trim()) as Text;
         const selection = ctx.window.getSelection()!;
-        for (const [anchor, focus] of [[1, 4], [4, 1]]) {
+        for (const [anchor, focus] of [[1, 4], [4, 1]] as const) {
             selection.setBaseAndExtent(text, anchor, text, focus);
             toggleLanguage(ctx);
             assert.equal(selection.anchorNode, text); assert.equal(selection.anchorOffset, anchor);
@@ -306,11 +306,11 @@ test('EN選択後に遅延挿入されるメディアもcontentreadyで翻訳す
     const ctx = await start({ page: 'home', saved: { [languageKey]: 'en' } });
     try {
         ctx.loadComponents(); const wrapper = ctx.document.createElement('div');
-        wrapper.dataset.deferredMedia = ''; wrapper.dataset.mediaSrc = '/image.webp'; wrapper.dataset.mediaAlt = '畑と家畜が揃ったサバイバル農場';
+        wrapper.dataset['deferredMedia'] = ''; wrapper.dataset['mediaSrc'] = '/image.webp'; wrapper.dataset['mediaAlt'] = '畑と家畜が揃ったサバイバル農場';
         ctx.document.body.appendChild(wrapper); ctx.window.SiteSkeletonUI = { initWrapper() {} };
         ctx.window.eval(read('js/deferred-media.js')); ctx.window.SiteDeferredMedia.ensureDeferredMedia(wrapper);
         const image = wrapper.querySelector<HTMLImageElement>('img')!; assert.equal(image.alt, 'Survival farm with crops and livestock');
-        toggleLanguage(ctx); assert.equal(wrapper.querySelector<HTMLImageElement>('img')!, image); assert.equal(image.alt, wrapper.dataset.mediaAlt);
+        toggleLanguage(ctx); assert.equal(wrapper.querySelector<HTMLImageElement>('img'), image); assert.equal(image.alt, wrapper.dataset['mediaAlt']);
     } finally { ctx.dom.window.close(); }
 });
 
@@ -339,7 +339,7 @@ test('翻訳の長さ境界をまたぐSelectionも方向と到達可能な範�
         const text = [...ctx.document.querySelector<HTMLElement>('.build-story h2')!.childNodes].find(node => node.nodeType === 3 && (node as Text).data.trim()) as Text;
         toggleLanguage(ctx); const shortLength = text.length; toggleLanguage(ctx);
         const selection = ctx.window.getSelection()!;
-        const intervals = [[shortLength - 1, shortLength + 1], [shortLength, shortLength + 1], [text.length - 1, text.length], [0, text.length]];
+        const intervals = [[shortLength - 1, shortLength + 1], [shortLength, shortLength + 1], [text.length - 1, text.length], [0, text.length]] as const;
         for (const [start, end] of intervals) {
             for (const backwards of [false, true]) {
                 if (ctx.document.documentElement.lang !== 'en') toggleLanguage(ctx);
@@ -493,7 +493,7 @@ test('invalid native values and unrelated selects cannot mutate preferences or s
     try {
         ctx.loadComponents(); const before = state(ctx);
         choose(ctx, 'theme', 'untrusted'); choose(ctx, 'language', 'untrusted');
-        const outside = ctx.document.createElement('select'); outside.dataset.themeSelect = '';
+        const outside = ctx.document.createElement('select'); outside.dataset['themeSelect'] = '';
         outside.innerHTML = '<option value="dark">Dark</option>'; ctx.document.body.appendChild(outside);
         outside.dispatchEvent(new ctx.window.Event('change', { bubbles: true }));
         assert.deepEqual(state(ctx), before); assert.equal(ctx.store.size, 0);
@@ -507,14 +507,14 @@ test('native selections retain legacy stored values on relaunch and independent 
     const saved = Object.fromEntries(first.store); first.dom.window.close();
     const ctx = await start({ saved, removeThrows: true });
     try {
-        assert.equal(ctx.document.documentElement.dataset.themeSource, 'manual');
+        assert.equal(ctx.document.documentElement.dataset['themeSource'], 'manual');
         ctx.loadComponents();
         assert.equal(ctx.document.querySelector<HTMLSelectElement>('[data-theme-select]')!.value, 'dark');
         assert.equal(ctx.document.querySelector<HTMLSelectElement>('[data-language-select]')!.value, 'en');
         choose(ctx, 'language', 'system');
         assert.equal(state(ctx).languageSource, 'auto'); assert.equal(state(ctx).language, 'ja');
         assert.equal(state(ctx).themeSource, 'manual'); assert.equal(state(ctx).theme, 'dark');
-        assert.equal(ctx.document.documentElement.dataset.themeSource, 'manual');
+        assert.equal(ctx.document.documentElement.dataset['themeSource'], 'manual');
         assert.deepEqual(ctx.removals, [languageKey]);
         assert.equal(ctx.store.get(languageKey), 'en', 'failure fixture retains persisted value but does not reapply it');
         assertNoReload(ctx);
