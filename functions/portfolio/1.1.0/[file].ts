@@ -12,14 +12,31 @@ export async function galleryImage(request: Request): Promise<Response | null> {
   const [source, size, type, digest] = image;
   const unavailable = () => new Response(null, { status: 502, headers: { "Cache-Control": "no-store" } });
   try {
-    const upstream = await fetch(source, { redirect: "error", signal: AbortSignal.timeout(5000) });
+    const upstream = await fetch(source, { redirect: "manual", signal: AbortSignal.timeout(5000) });
     if (upstream.status !== 200 || upstream.headers.get("content-type") !== type ||
         upstream.headers.get("content-length") !== String(size)) {
       await upstream.body?.cancel();
       return unavailable();
     }
-    const bytes = await upstream.arrayBuffer();
-    if (bytes.byteLength !== size) return unavailable();
+    if (!upstream.body) return unavailable();
+    const reader = upstream.body.getReader();
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value.byteLength > size - offset) {
+          await reader.cancel();
+          return unavailable();
+        }
+        bytes.set(value, offset);
+        offset += value.byteLength;
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    if (offset !== size) return unavailable();
     const hash = await crypto.subtle.digest("SHA-256", bytes);
     if (Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("") !== digest) return unavailable();
     return new Response(request.method === "HEAD" ? null : bytes, { headers: {
