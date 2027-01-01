@@ -2,5 +2,5 @@
   Content-Security-Policy: frame-ancestors 'self'
 
 /service.json
-  X-Registry-SHA256: 8ecce5cbf8167010e12803b529f76b0dd90ec2b4b43bdcefa848d4c2c3580acf
+  X-Registry-SHA256: 7c51c6419b9bdd0f811529f1ff62a8959082da3c4c1ba8193256d8d198965b46
   Cache-Control: no-store

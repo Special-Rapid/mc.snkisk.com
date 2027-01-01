@@ -19,7 +19,19 @@ test('the public listing supports the standard presentation and matches the Page
         },
         "url": "https://mc.snkisk.com/",
         "lifecycle": "released",
-        "visibility": "listed"
+        "visibility": "listed",
+        "portfolio": {
+            "gallery": [
+                {
+                    "url": "https://mc.snkisk.com/portfolio/1.1.0/a24f6e6fad9fa1b0660757fd222f65aa1e50405fc8325ea0d143d39020ebaac5.webp",
+                    "sha256": "a24f6e6fad9fa1b0660757fd222f65aa1e50405fc8325ea0d143d39020ebaac5",
+                    "alt": {
+                        "ja": "Minecraft Productionのゲーム内風景",
+                        "en": "An in-game scene from Minecraft Production"
+                    }
+                }
+            ]
+        }
     });
     const digest = createHash('sha256').update(source).digest('hex');
     const headers = readFileSync('_headers', 'utf8').trim().split(/\n(?=\/)/);
